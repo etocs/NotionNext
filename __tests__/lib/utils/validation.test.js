@@ -38,7 +38,9 @@ describe('Validator', () => {
         'https://example.com',
         'http://test.org',
         'https://sub.domain.com/path?query=value',
-        'http://localhost:3000'
+        'http://localhost:3000',
+        'HTTPS://example.technology/资料?lang=中文',
+        'https://[::1]:3000/docs'
       ]
 
       validUrls.forEach(url => {
@@ -49,6 +51,9 @@ describe('Validator', () => {
     it('rejects invalid URLs', () => {
       const invalidUrls = [
         'not-a-url',
+        'https://user:password@example.org',
+        'http://example.org:70000',
+        'https://exam ple.org',
         'ftp://example.com',
         'javascript:alert(1)',
         '',
@@ -146,11 +151,19 @@ describe('Validator', () => {
       expect(Validator.isValidNumber(15, 1, 10)).toBe(false)
       expect(Validator.isValidNumber(-5, 0, 10)).toBe(false)
       expect(Validator.isValidNumber(NaN, 1, 10)).toBe(false)
+      expect(Validator.isValidNumber(Infinity)).toBe(false)
     })
   })
 })
 
 describe('Sanitizer', () => {
+  describe('sanitizeUrl', () => {
+    it('shares HTTP URL validation with Validator and normalizes whitespace', () => {
+      expect(Sanitizer.sanitizeUrl(' HTTPS://example.technology ')).toBe('https://example.technology/')
+      expect(Sanitizer.sanitizeUrl('https://user:password@example.com')).toBe('')
+    })
+  })
+
   describe('stripHtml', () => {
     it('removes HTML tags', () => {
       expect(Sanitizer.stripHtml('<p>Hello <b>world</b></p>')).toBe('Hello world')
